@@ -1,189 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head>
-<meta <!DOCTYPE html>
-<html lang="en">
-<head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Shaya Breaker - By Shaya Earn Network</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0a3aa8">
-<style>
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{font-family:'Segoe UI',Arial,sans-serif;background:linear-gradient(180deg,#0a4ac8 0%,#083a9e 30%,#041a4e 100%);color:#fff;min-height:100vh;overflow:hidden}
-.top{padding:10px 14px 6px;display:flex;justify-content:space-between;align-items:center}
-.top b{font-size:19px;letter-spacing:.5px}
-.top b span{color:#FFD700}
-.top small{display:block;font-size:9px;letter-spacing:2.5px;opacity:.85;font-weight:700}
-.coin{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.15);padding:6px 12px;border-radius:20px;font-weight:800;font-size:14px}
-.modes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:8px 12px}
-.mode{background:#0a2a6e;border:2px solid rgba(255,255,255,.08);border-radius:14px;padding:10px 4px;text-align:center;cursor:pointer}
-.mode.active{border-color:#FFD700;box-shadow:0 0 0 1px #FFD700,0 0 18px rgba(255,215,0,.35)}
-.mode .dot{width:28px;height:28px;border-radius:6px;margin:0 auto 4px;box-shadow:inset -4px -6px 8px rgba(0,0,0,.35),0 4px 8px rgba(0,0,0,.3)}
-.mode b{font-size:13px;display:block}
-.mode small{font-size:11px;opacity:.8}
-.hud{display:flex;justify-content:space-between;padding:2px 16px;font-size:13px;font-weight:700}
-.hud span{background:rgba(255,255,255,.12);padding:4px 10px;border-radius:20px}
-.board{margin:8px 12px 0;background:linear-gradient(180deg,#bcd8ff,#7fb0f5);border-radius:18px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 0 0 3px #fff}
-.board-inner{background:#0a0a1a;border-radius:12px;overflow:hidden;position:relative}
-canvas{display:block;width:100%;height:390px;background:radial-gradient(circle at 50% 0%,#1a1a3a,#000)}
-.turn{position:absolute;top:8px;left:8px;background:#1e7bff;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:800}
-.status{text-align:center;font-size:13px;padding:8px 0 0;opacity:.9}
-.controls{padding:10px 12px;display:flex;gap:10px;align-items:center}
-.pbtn{width:58px;height:58px;min-width:58px;border-radius:50%;border:2px solid rgba(255,255,255,.3);font-size:22px;position:relative;cursor:pointer}
-.pbtn.zap{background:#ff2d55;color:#fff}
-.pbtn.ball{background:#1e7bff;color:#fff}
-.pbtn span{position:absolute;bottom:-5px;right:-2px;background:#000;border:1px solid #fff;border-radius:10px;font-size:10px;padding:1px 6px}
-.slider-wrap{flex:1;background:rgba(255,255,255,.12);border-radius:99px;padding:8px 10px}
-input[type=range]{width:100%;-webkit-appearance:none;height:12px;border-radius:20px;background:linear-gradient(90deg,#ff00ff,#fff);outline:none}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;border-radius:50%;background:#fff;border:4px solid #ff00ff;box-shadow:0 0 14px #ff00ff}
-.actions{display:flex;gap:10px;padding:0 12px}
-.actions button{flex:1;padding:13px;border:none;border-radius:99px;font-weight:800;font-size:14px;cursor:pointer}
-.play{background:#FFD700;color:#000}
-.new{background:#1e4a9e;color:#fff;border:1px solid rgba(255,255,255,.2)}
-.bottom{margin:14px 12px 10px;background:rgba(0,0,0,.25);border-radius:99px;padding:5px;display:grid;grid-template-columns:1fr 1fr}
-.bottom button{padding:11px;border:none;border-radius:99px;font-weight:800}
-.bottom .on{background:#FFD700;color:#000}
-.bottom .off{background:transparent;color:#fff}
-#overlay{position:fixed;inset:0;background:rgba(2,10,40,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;z-index:20}
-#overlay h1{font-size:34px}
-#overlay h1 span{color:#FFD700}
-#overlay p{color:#cfe0ff;font-size:14px;line-height:1.6}
-</style>
-</head>
-<body>
-<div class="top">
-<div><b>SHAYA <span>BREAKER</span></b><small>BY SHAYA EARN NETWORK</small></div>
-<div class="coin">🪙 <span id="coins">0</span></div>
-</div>
-
-<div class="modes">
-<div class="mode active" onclick="setMode(1,this)"><div class="dot" style="background:#22c55e"></div><b>Easy</b><small>4 Columns • Square</small></div>
-<div class="mode" onclick="setMode(2,this)"><div class="dot" style="background:#facc15"></div><b>Medium</b><small>5 Columns • Square</small></div>
-<div class="mode" onclick="setMode(3,this)"><div class="dot" style="background:#ef4444"></div><b>Hard</b><small>6 Columns • Square</small></div>
-</div>
-
-<div class="hud"><span>STAGE - <b id="stage">1</b></span><span>Line <b id="line">0</b></span><span>⭐ <b id="stars">0</b>/3</span></div>
-
-<div class="board"><div class="board-inner">
-<div class="turn" id="turn">YOUR TURN</div>
-<canvas id="game"></canvas>
-</div></div>
-
-<div class="status" id="status">Easy - 4 Columns Square Blocks</div>
-
-<div class="controls">
-<button class="pbtn zap" onclick="usePower('zap')">⚡<span id="zapC">x 3</span></button>
-<div class="slider-wrap"><input type="range" id="slider" min="0" max="100" value="50"></div>
-<button class="pbtn ball" onclick="usePower('balls')">🎱<span id="ballC">x 3</span></button>
-</div>
-
-<div class="actions">
-<button class="play" onclick="shoot()">▶️ SHOOT BALLS</button>
-<button class="new" onclick="startGame()">New Game</button>
-</div>
-
-<div class="bottom">
-<button class="on">Breaker</button>
-<button class="off" onclick="location.href='https://shayaearnnetwork.github.io/'">Shaya Earn</button>
-</div>
-
-<div id="overlay">
-<h1>SHAYA <span>BREAKER</span></h1>
-<p>Same vibe as Shaya Ludo.<br>Blue • Glossy • Clean<br><br>All levels = Square Blocks<br>Easy = 4 Columns<br>Medium = 5 Columns<br>Hard = 6 Columns<br><br>Drag slider to move.<br>Tap SHOOT to fire balls.</p>
-<button class="play" style="padding:14px 36px" onclick="startGame()">▶️ PLAY NOW</button>
-</div>
-
-<script>
-const cv=document.getElementById('game'),ctx=cv.getContext('2d');
-let W,H,blocks=[],balls=[],stage=1,line=0,score=0,stars=0,coins=0,ballCount=1,playing=false,paused=false,mode=1,zap=3,multi=3,paddleX=.5,cols=4;
-function resize(){W=cv.width=cv.clientWidth;H=cv.height=cv.clientHeight}
-window.addEventListener('resize',resize);resize();
-document.getElementById('slider').addEventListener('input',e=>paddleX=e.target.value/100);
-cv.addEventListener('click',()=>shoot());
-function setMode(m,el){
-  mode=m;
-  document.querySelectorAll('.mode').forEach(x=>x.classList.remove('active'));
-  el.classList.add('active');
-  cols = mode===1 ? 4 : mode===2 ? 5 : 6;
-  ballCount = mode===1 ? 1 : mode===2 ? 5 : 10;
-  document.getElementById('status').textContent =
-    mode===1 ? 'Easy - 4 Columns Square Blocks' :
-    mode===2 ? 'Medium - 5 Columns Square Blocks' :
-    'Hard - 6 Columns Square Blocks';
-}
-function newRow(){
-  line++; document.getElementById('line').textContent=line;
-  blocks.forEach(b=>b.y+=1);
-  for(let c=0;c<cols;c++){
-    if(Math.random()<.68){
-      let hp=Math.max(1,Math.round(line*1.1+Math.random()*stage*2*mode));
-      blocks.push({x:c,y:0,hp,max:hp,shape:'square',color:hp>20?'#ff00ff':hp>10?'#00e5ff':'#FFD700'});
-    }
-  }
-  if(blocks.some(b=>b.y>=8)){endGame();}
-  if(line%30===0){stage++;line=0;ballCount+=10;coins+=50;updateCoins();}
-  document.getElementById('stage').textContent=stage;
-}
-function updateCoins(){document.getElementById('coins').textContent=coins}
-function shoot(){
-  if(!playing||balls.length>0)return;
-  document.getElementById('turn').textContent='BALLS FLYING...';
-  for(let i=0;i<ballCount;i++){setTimeout(()=>balls.push({x:paddleX*W,y:H-38,vx:(Math.random()-.5)*2,vy:-6,active:true}),i*35)}
-}
-function usePower(t){
-  if(t==='zap'&&zap>0){zap--;blocks.forEach(b=>b.hp-=15);document.getElementById('zapC').textContent='x '+zap;checkBlocks();}
-  if(t==='balls'&&multi>0){multi--;ballCount+=20;document.getElementById('ballC').textContent='x '+multi;}
-}
-function checkBlocks(){
-  blocks=blocks.filter(b=>{if(b.hp<=0){score+=b.max*10;coins+=2;stars=Math.min(3,Math.floor(score/600));document.getElementById('stars').textContent=stars;updateCoins();return false}return true});
-}
-function startGame(){
-  document.getElementById('overlay').style.display='none';
-  playing=true;blocks=[];balls=[];line=0;score=0;stage=1;ballCount=mode===1?1:mode===2?5:10;coins=0;updateCoins();
-  document.getElementById('stars').textContent=0;
-  newRow();requestAnimationFrame(loop);
-}
-function endGame(){
-  playing=false;document.getElementById('overlay').style.display='flex';
-  document.querySelector('#overlay h1').innerHTML='GAME OVER';
-  document.querySelector('#overlay p').innerHTML='Score: '+score+'<br>Coins: '+coins+'<br>Stage: '+stage;
-  document.querySelector('#overlay button').textContent='🔄 PLAY AGAIN';
-}
-function loop(){
-  if(!playing)return;
-  ctx.clearRect(0,0,W,H);
-  let bw=W/cols,bh=H/10;
-  blocks.forEach(b=>{
-    let x=b.x*bw+3,y=b.y*bh+3;
-    ctx.fillStyle=b.color;ctx.globalAlpha=.18;ctx.fillRect(x,y,bw-6,bh-6);ctx.globalAlpha=1;
-    ctx.strokeStyle=b.color;ctx.lineWidth=2.5;ctx.shadowColor=b.color;ctx.shadowBlur=10;ctx.strokeRect(x,y,bw-6,bh-6);ctx.shadowBlur=0;
-    ctx.fillStyle='#fff';ctx.font='bold 17px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(b.hp,x+bw/2,y+bh/2);
-  });
-  let px=paddleX*W;
-  ctx.fillStyle='#fff';ctx.shadowColor='#ff00ff';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(px,H-24,11,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
-  ctx.fillStyle='#fff';ctx.font='bold 12px Arial';ctx.fillText('x'+ballCount,px+22,H-21);
-  balls.forEach(ball=>{
-    ball.x+=ball.vx;ball.y+=ball.vy;
-    if(ball.x<8||ball.x>W-8)ball.vx*=-1;
-    if(ball.y<8)ball.vy*=-1;
-    if(ball.y>H-36&&Math.abs(ball.x-px)<32&&ball.vy>0){ball.vy*=-1;ball.y=H-37;}
-    blocks.forEach(b=>{let x=b.x*bw,y=b.y*bh;if(ball.x>x&&ball.x<x+bw&&ball.y>y&&ball.y<y+bh){b.hp--;ball.vy*=-1;checkBlocks();}});
-    if(ball.y>H+10)ball.active=false;
-    ctx.fillStyle='#ff00ff';ctx.beginPath();ctx.arc(ball.x,ball.y,7,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ball.x,ball.y,3,0,Math.PI*2);ctx.fill();
-  });
-  balls=balls.filter(b=>b.active);
-  if(balls.length===0&&playing){document.getElementById('turn').textContent='YOUR TURN';newRow();}
-  requestAnimationFrame(loop);
-}
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
-</script>
-</body>
-</html>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Shaya Ludo - Easy Medium Hard</title>
-<meta name="description" content="Free Shaya Ludo by Shaya Earn Network. Play 4 player classic, 6 player hexagon and Royal Circle Ludo. Roll dice, capture pawns, race home.">
+<title>Shaya Ludo - Free 4 Player Ludo Game</title>
+<meta name="description" content="Free Shaya Ludo by Shaya Earn Network. 4 player classic Ludo, roll dice, capture pawns, race home and win coins.">
 <meta name="theme-color" content="#123a8a">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.png">
@@ -199,12 +19,7 @@ a{color:var(--gold);text-decoration:none}
 .logo span{color:var(--gold)}
 .logo small{display:block;font-size:8px;letter-spacing:2px;color:var(--muted)}
 .pill{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:7px 12px;font-size:12px;font-weight:900}
-.versions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}
-.version{background:rgba(23,61,122,.96);border:2px solid var(--line);border-radius:16px;padding:10px 4px;color:#fff;font-weight:900;cursor:pointer}
-.version span{display:block;font-size:26px}
-.version small{color:var(--muted)}
-.version.on{border-color:var(--gold);box-shadow:0 0 18px rgba(245,197,24,.55)}
-canvas{width:100%;max-width:540px;height:auto;display:block;margin:auto;border:3px solid #2f6bcf;border-radius:22px;touch-action:none;box-shadow:0 18px 45px rgba(0,0,0,.55),0 0 32px rgba(59,130,246,.45);background:#dbeafe}
+canvas{width:100%;max-width:540px;height:auto;display:block;margin:auto;border:3px solid #2f6bcf;border-radius:22px;touch-action:none;box-shadow:0 18px 45px rgba(0,0,0,.55),0 0 32px rgba(59,130,246,.45);background:#123a8a}
 .controls{display:flex;gap:8px;justify-content:center;margin:10px 0;flex-wrap:wrap}
 button{background:var(--panel);color:#fff;border:1px solid var(--line);border-radius:99px;padding:11px 15px;font-weight:900;cursor:pointer}
 #rollBtn{background:var(--gold);color:#111;font-size:18px;padding:14px 26px}
@@ -223,17 +38,13 @@ button{background:var(--panel);color:#fff;border:1px solid var(--line);border-ra
 <div class="pill">🪙 <span id="coins">0</span></div>
 </header>
 
-<div class="versions">
-<button class="version" data-mode="easy"><span>🟢</span>Easy<small>4P Classic</small></button>
-<button class="version" data-mode="medium"><span>🟡</span>Medium<small>6P Hexagon</small></button>
-<button class="version" data-mode="hard"><span>🔴</span>Hard<small>Royal Circle</small></button>
-</div>
-
 <canvas id="game" width="1080" height="1080"></canvas>
-<p class="mut" id="msg">Red turn. Tap Roll Dice. Roll 6 to leave home.</p>
+<p class="mut" id="msg">Red turn. Drag board to tilt. Tap Roll Dice.</p>
 
 <div class="controls">
 <button id="rollBtn">🎲 Roll Dice</button>
+<button id="speedBtn">⏩ Speed 1x</button>
+<button id="undoBtn">↩️ Undo 20 🪙</button>
 <button id="newBtn">New Game</button>
 <button id="shareBtn">Share</button>
 </div>
@@ -250,29 +61,39 @@ button{background:var(--panel);color:#fff;border:1px solid var(--line);border-ra
 
 <script>
 const $=id=>document.getElementById(id);
-const c=$('game'),x=c.getContext('2d'),W=1080;
+const c=$('game'),mainX=c.getContext('2d'),W=1080;
+let x=mainX;
+const scene=document.createElement('canvas');
+scene.width=W;scene.height=W;
+const sceneX=scene.getContext('2d');
+let tiltX=0,tiltY=0;
+function project(p){
+ let dx=p.x-540,dy=p.y-540;
+ let a=.68+tiltX,b=.21+tiltY,cc=-.32+tiltX,d=.42-tiltY;
+ return{x:540+a*dx+cc*dy,y:470+b*dx+d*dy};
+}
 const ALL=[
 {name:'Red',main:'#dc2626',light:'#fca5a5',dark:'#7f1d1d'},
 {name:'Green',main:'#16a34a',light:'#86efac',dark:'#14532d'},
 {name:'Yellow',main:'#eab308',light:'#fde68a',dark:'#713f12'},
-{name:'Blue',main:'#2563eb',light:'#93c5fd',dark:'#1e3a8a'},
-{name:'Purple',main:'#9333ea',light:'#d8b4fe',dark:'#581c87'},
-{name:'Orange',main:'#ea580c',light:'#fdba74',dark:'#7c2d12'}
+{name:'Blue',main:'#2563eb',light:'#93c5fd',dark:'#1e3a8a'}
 ];
-let mode=localStorage.shayaLudoMode||'easy';
-let N,track,finish,pawns,turn,dice,over,busy=false,movable=[];
+const N=4,track=52,finish=56;
+let pawns,turn,dice,over,busy=false,movable=[];
 let coins=+localStorage.shayaLudoCoins||0;
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
-
+let speed=+localStorage.shayaLudoSpeed||1;
+let history=[];
+function pushHistory(){
+ history.push(JSON.stringify({pawns,turn,dice,over}));
+ if(history.length>30)history.shift();
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms/speed));
 function setup(){
- N=mode==='medium'?6:4;
- track=N*13;
- finish=track+4;
- pawns=Array.from({length:N},()=>[-1,-1,-1,-1]);
- turn=0;dice=6;over=false;busy=false;movable=[];
+ pawns=Array.from({length:4},()=>[-1,-1,-1,-1]);
+ turn=0;dice=6;over=false;busy=false;movable=[];history=[];
  $('rollBtn').disabled=false;
- document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));
- $('msg').innerText='Red turn. Tap Roll Dice. Roll 6 to leave home.';
+ $('speedBtn').innerText='⏩ Speed '+speed+'x';
+ $('msg').innerText='Red turn. Drag board to tilt. Tap Roll Dice.';
  draw();
 }
 function save(){
@@ -280,12 +101,10 @@ function save(){
  localStorage.shayaLudoCoins=coins;
 }
 function globalPos(player,p){
- if(p<0||p>track-2)return -1;
- return (player*13+p)%track;
+ if(p<0||p>50)return -1;
+ return (player*13+p)%52;
 }
-function isSafe(g){
- return g%13===0||g%13===8;
-}
+const isSafe=g=>g%13===0||g%13===8;
 function canMove(player,i){
  let p=pawns[player][i];
  if(p===finish)return false;
@@ -295,64 +114,39 @@ function canMove(player,i){
 function getMovable(player){
  return pawns[player].map((p,i)=>canMove(player,i)?i:-1).filter(i=>i>=0);
 }
-/* BOARD GEOMETRY */
 const CLASSIC=[
 [1,6],[2,6],[3,6],[4,6],[5,6],[6,5],[6,4],[6,3],[6,2],[6,1],[6,0],[7,0],[8,0],
 [8,1],[8,2],[8,3],[8,4],[8,5],[9,6],[10,6],[11,6],[12,6],[13,6],[14,6],[14,7],[14,8],
 [13,8],[12,8],[11,8],[10,8],[9,8],[8,9],[8,10],[8,11],[8,12],[8,13],[8,14],[7,14],[6,14],
 [6,13],[6,12],[6,11],[6,10],[6,9],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8],[0,7],[0,6]
 ];
-const HOME4=[
+const HOME=[
 [[1,7],[2,7],[3,7],[4,7],[5,7]],
 [[7,1],[7,2],[7,3],[7,4],[7,5]],
 [[13,7],[12,7],[11,7],[10,7],[9,7]],
 [[7,13],[7,12],[7,11],[7,10],[7,9]]
 ];
-function gridXY(a){return{x:(a[0]+.5)*72,y:(a[1]+.5)*72}}
-function polar(angle,r){return{x:W/2+Math.cos(angle)*r,y:W/2+Math.sin(angle)*r}}
-function trackXY(g){
- if(mode==='easy')return gridXY(CLASSIC[g]);
- if(mode==='hard'){
-  let a=-Math.PI/2+g/track*Math.PI*2;
-  return polar(a,430);
- }
- let side=Math.floor(g/13),t=(g%13)/13;
- let a1=-Math.PI/2+side*Math.PI/3;
- let a2=-Math.PI/2+(side+1)*Math.PI/3;
- let A=polar(a1,455),B=polar(a2,455);
- return{x:A.x+(B.x-A.x)*t,y:A.y+(B.y-A.y)*t};
-}
+const gridXY=a=>({x:(a[0]+.5)*72,y:(a[1]+.5)*72});
 function pawnXY(player,i){
  let p=pawns[player][i];
  let off=[[-28,-28],[28,-28],[-28,28],[28,28]][i];
  if(p<0){
-  if(mode==='easy'){
-   let centers=[[180,180],[900,180],[900,900],[180,900]];
-   return{x:centers[player][0]+off[0]*1.7,y:centers[player][1]+off[1]*1.7};
-  }
-  let a=-Math.PI/2+player/N*Math.PI*2+(mode==='medium'?Math.PI/6:Math.PI/4);
-  let base=polar(a,mode==='medium'?330:365);
-  return{x:base.x+off[0],y:base.y+off[1]};
+  let centers=[[180,180],[900,180],[900,900],[180,900]];
+  return{x:centers[player][0]+off[0]*1.7,y:centers[player][1]+off[1]*1.7};
  }
  if(p===finish){
-  let a=-Math.PI/2+player/N*Math.PI*2;
-  let center=polar(a,58);
-  return{x:center.x+off[0]*.55,y:center.y+off[1]*.55};
+  let a=-Math.PI/2+player/4*Math.PI*2;
+  return{x:540+Math.cos(a)*58+off[0]*.55,y:540+Math.sin(a)*58+off[1]*.55};
  }
- if(p>=track-1){
-  let h=p-(track-1);
-  if(mode==='easy')return gridXY(HOME4[player][h]);
-  let a=-Math.PI/2+player/N*Math.PI*2+(mode==='medium'?Math.PI/6:0);
-  return polar(a,330-h*58);
- }
- let g=globalPos(player,p),a=trackXY(g);
+ if(p>=51)return gridXY(HOME[player][p-51]);
+ let g=globalPos(player,p),a=gridXY(CLASSIC[g]);
  let same=[];
  pawns.forEach((row,pl)=>row.forEach((pp,ii)=>{
   if(globalPos(pl,pp)===g)same.push(pl+'-'+ii);
  }));
  let idx=same.indexOf(player+'-'+i);
  if(same.length>1){
-  let o=[[-20,-20],[20,-20],[-20,20],[20,20],[0,-28],[0,28]][idx%6];
+  let o=[[-20,-20],[20,-20],[-20,20],[20,20]][idx%4];
   return{x:a.x+o[0],y:a.y+o[1]};
  }
  return a;
@@ -363,25 +157,26 @@ function drawCell(px,py,w,h,fill){
  x.fillStyle=g;x.strokeStyle='rgba(15,23,42,.35)';x.lineWidth=3;
  x.beginPath();x.roundRect(px+3,py+3,w-6,h-6,12);x.fill();x.stroke();
 }
-function drawClassic(){
+function drawBoard(){
  x.fillStyle='#eff6ff';x.fillRect(0,0,W,W);
  let bases=[[0,0],[648,0],[648,648],[0,648]];
  bases.forEach((b,i)=>{
-  x.fillStyle=ALL[i].main;
+  let g=x.createLinearGradient(b[0],b[1],b[0]+432,b[1]+432);
+  g.addColorStop(0,ALL[i].light);g.addColorStop(.45,ALL[i].main);g.addColorStop(1,ALL[i].dark);
+  x.fillStyle=g;
   x.beginPath();x.roundRect(b[0]+14,b[1]+14,404,404,34);x.fill();
   x.fillStyle='#fff';
   x.beginPath();x.roundRect(b[0]+72,b[1]+72,288,288,28);x.fill();
  });
  CLASSIC.forEach((a,g)=>{
-  let fill='#ffffff';
-  if(g%13===0)fill=ALL[Math.floor(g/13)].light;
+  let fill=g%13===0?ALL[Math.floor(g/13)].light:'#ffffff';
   drawCell(a[0]*72,a[1]*72,72,72,fill);
   if(isSafe(g)){
    x.fillStyle='#f5c518';x.font='34px Arial';x.textAlign='center';x.textBaseline='middle';
    x.fillText('★',a[0]*72+36,a[1]*72+38);
   }
  });
- HOME4.forEach((row,i)=>row.forEach(a=>drawCell(a[0]*72,a[1]*72,72,72,ALL[i].light)));
+ HOME.forEach((row,i)=>row.forEach(a=>drawCell(a[0]*72,a[1]*72,72,72,ALL[i].light)));
  for(let i=0;i<4;i++){
   x.fillStyle=ALL[i].main;x.beginPath();
   x.moveTo(540,540);
@@ -392,54 +187,6 @@ function drawClassic(){
  }
  x.fillStyle='#fff';x.font='900 34px Arial';x.textAlign='center';
  x.fillText('HOME',540,552);
-}
-function drawRoundBoard(){
- let g=x.createRadialGradient(W/2,W/2,80,W/2,W/2,560);
- g.addColorStop(0,'#ffffff');g.addColorStop(.65,'#dbeafe');g.addColorStop(1,'#93c5fd');
- x.fillStyle=g;x.fillRect(0,0,W,W);
- if(mode==='medium'){
-  x.beginPath();
-  for(let i=0;i<6;i++){
-   let p=polar(-Math.PI/2+i*Math.PI/3,500);
-   i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y);
-  }
-  x.closePath();x.fillStyle='#eff6ff';x.fill();
-  x.strokeStyle='#2563eb';x.lineWidth=10;x.stroke();
- }else{
-  x.beginPath();x.arc(W/2,W/2,505,0,Math.PI*2);
-  x.fillStyle='#eff6ff';x.fill();x.strokeStyle='#b45309';x.lineWidth=12;x.stroke();
-  x.beginPath();x.arc(W/2,W/2,468,0,Math.PI*2);
-  x.strokeStyle='#f5c518';x.lineWidth=5;x.stroke();
- }
- for(let player=0;player<N;player++){
-  let a=-Math.PI/2+player/N*Math.PI*2+(mode==='medium'?Math.PI/6:Math.PI/4);
-  let base=polar(a,mode==='medium'?330:365);
-  x.fillStyle=ALL[player].main;
-  x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=16;
-  x.beginPath();x.arc(base.x,base.y,92,0,Math.PI*2);x.fill();
-  x.shadowBlur=0;
-  x.fillStyle='#fff';x.beginPath();x.arc(base.x,base.y,70,0,Math.PI*2);x.fill();
-  for(let h=0;h<5;h++){
-   let aa=-Math.PI/2+player/N*Math.PI*2+(mode==='medium'?Math.PI/6:0);
-   let p=polar(aa,330-h*58);
-   x.fillStyle=ALL[player].light;x.strokeStyle=ALL[player].dark;x.lineWidth=3;
-   x.beginPath();x.arc(p.x,p.y,27,0,Math.PI*2);x.fill();x.stroke();
-  }
- }
- for(let gg=0;gg<track;gg++){
-  let p=trackXY(gg);
-  x.fillStyle=gg%13===0?ALL[Math.floor(gg/13)].light:'#fff';
-  x.strokeStyle='rgba(15,23,42,.4)';x.lineWidth=3;
-  x.beginPath();x.arc(p.x,p.y,27,0,Math.PI*2);x.fill();x.stroke();
-  if(isSafe(gg)){
-   x.fillStyle='#f5c518';x.font='28px Arial';x.textAlign='center';x.textBaseline='middle';
-   x.fillText('★',p.x,p.y+1);
-  }
- }
- x.fillStyle='#f5c518';x.strokeStyle='#92400e';x.lineWidth=6;
- x.beginPath();x.arc(W/2,W/2,82,0,Math.PI*2);x.fill();x.stroke();
- x.fillStyle='#111';x.font='900 30px Arial';x.textAlign='center';
- x.fillText('HOME',W/2,W/2+10);
 }
 function drawPawn(player,i){
  let a=pawnXY(player,i),p=ALL[player];
@@ -493,9 +240,10 @@ function drawDice(){
  });
 }
 function draw(){
+ x=sceneX;
  x.clearRect(0,0,W,W);
- if(mode==='easy')drawClassic();else drawRoundBoard();
- for(let p=0;p<N;p++)for(let i=0;i<4;i++)drawPawn(p,i);
+ drawBoard();
+ for(let p=0;p<4;p++)for(let i=0;i<4;i++)drawPawn(p,i);
  drawDice();
  x.fillStyle=ALL[turn].main;
  x.beginPath();x.roundRect(28,28,230,58,29);x.fill();
@@ -506,6 +254,52 @@ function draw(){
   x.fillStyle='#f5c518';x.font='900 82px Arial';x.textAlign='center';
   x.fillText(ALL[turn].name.toUpperCase()+' WINS!',W/2,W/2);
  }
+ x=mainX;
+ x.clearRect(0,0,W,W);
+ let bg=x.createRadialGradient(540,360,80,540,540,760);
+ bg.addColorStop(0,'#2563eb');bg.addColorStop(.55,'#123a8a');bg.addColorStop(1,'#04163d');
+ x.fillStyle=bg;x.fillRect(0,0,W,W);
+ for(let i=0;i<70;i++){
+  x.fillStyle='rgba(255,255,255,.75)';
+  x.font=(14+(i%4)*8)+'px Arial';
+  x.fillText('✦',(i*173)%W,(i*241)%W);
+ }
+ let corners=[project({x:0,y:0}),project({x:W,y:0}),project({x:W,y:W}),project({x:0,y:W})];
+ x.fillStyle='rgba(0,0,0,.45)';
+ x.beginPath();x.ellipse(540,850,470,80,0,0,Math.PI*2);x.fill();
+ x.fillStyle='#b45309';
+ x.beginPath();
+ x.moveTo(corners[3].x,corners[3].y);x.lineTo(corners[2].x,corners[2].y);
+ x.lineTo(corners[2].x,corners[2].y+42);x.lineTo(corners[3].x,corners[3].y+42);
+ x.closePath();x.fill();
+ x.fillStyle='#92400e';
+ x.beginPath();
+ x.moveTo(corners[1].x,corners[1].y);x.lineTo(corners[2].x,corners[2].y);
+ x.lineTo(corners[2].x,corners[2].y+42);x.lineTo(corners[1].x,corners[1].y+42);
+ x.closePath();x.fill();
+ x.strokeStyle='#f5c518';x.lineWidth=8;
+ x.beginPath();
+ corners.forEach((p,i)=>i?x.lineTo(p.x,p.y+42):x.moveTo(p.x,p.y+42));
+ x.closePath();x.stroke();
+ x.save();
+ x.translate(540,470);
+ x.transform(.68+tiltX,.21+tiltY,-.32+tiltX,.42-tiltY,0,0);
+ x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=35;
+ x.drawImage(scene,-540,-540);
+ x.restore();
+ for(let i=0;i<18;i++){
+  let cx=70+(i*61)%940,cy=900+(i%3)*48;
+  let g=x.createRadialGradient(cx-10,cy-12,4,cx,cy,38);
+  g.addColorStop(0,'#fff7cc');g.addColorStop(.5,'#f5c518');g.addColorStop(1,'#b45309');
+  x.fillStyle=g;x.strokeStyle='#92400e';x.lineWidth=4;
+  x.beginPath();x.ellipse(cx,cy,38,24,0,0,Math.PI*2);x.fill();x.stroke();
+  x.fillStyle='#92400e';x.font='900 24px Arial';x.textAlign='center';
+  x.fillText('★',cx,cy+8);
+ }
+ x.shadowColor='rgba(0,0,0,.65)';x.shadowBlur=14;
+ x.fillStyle='#f5c518';x.font='900 72px Arial';x.textAlign='center';
+ x.fillText('SHAYA LUDO',540,1028);
+ x.shadowBlur=0;
  save();
 }
 async function animateMove(player,i,from,to){
@@ -519,15 +313,12 @@ async function doMove(player,i){
  let to=from<0?0:from+dice;
  movable=[];draw();
  await animateMove(player,i,from,to);
- let captured=false;
- let g=globalPos(player,to);
+ let captured=false,g=globalPos(player,to);
  if(g>=0&&!isSafe(g)){
-  for(let pl=0;pl<N;pl++){
+  for(let pl=0;pl<4;pl++){
    if(pl===player)continue;
    pawns[pl].forEach((p,ii)=>{
-    if(globalPos(pl,p)===g){
-     pawns[pl][ii]=-1;captured=true;
-    }
+    if(globalPos(pl,p)===g){pawns[pl][ii]=-1;captured=true}
    });
   }
  }
@@ -540,16 +331,14 @@ async function doMove(player,i){
   else $('msg').innerText='🏆 '+ALL[player].name+' wins!';
   draw();return;
  }
- if(dice!==6&&!captured&&to!==finish)turn=(turn+1)%N;
- busy=false;draw();
- nextTurn();
+ if(dice!==6&&!captured&&to!==finish)turn=(turn+1)%4;
+ busy=false;draw();nextTurn();
 }
 function aiChoose(player){
  let moves=getMovable(player);
- if(mode==='easy')return moves[Math.floor(Math.random()*moves.length)];
  function score(i){
   let p=pawns[player][i],to=p<0?0:p+dice,s=Math.random()*10;
-  if(p<0)s+=mode==='hard'?90:55;
+  if(p<0)s+=70;
   let g=globalPos(player,to);
   if(g>=0&&!isSafe(g)){
    pawns.forEach((row,pl)=>{
@@ -557,16 +346,16 @@ function aiChoose(player){
    });
   }
   if(g>=0&&isSafe(g))s+=45;
-  if(to>=track-1)s+=70;
+  if(to>=51)s+=70;
   if(to===finish)s+=100;
-  s+=to*.4;
-  return s;
+  return s+to*.4;
  }
  return moves.sort((a,b)=>score(b)-score(a))[0];
 }
 async function roll(){
  if(over||busy)return;
  busy=true;$('rollBtn').disabled=true;
+ if(turn===0)pushHistory();
  for(let i=0;i<10;i++){
   dice=1+Math.floor(Math.random()*6);draw();await wait(60);
  }
@@ -576,7 +365,7 @@ async function roll(){
  if(!movable.length){
   $('msg').innerText=ALL[turn].name+' no move. Need 6 to leave home.';
   await wait(700);
-  if(dice!==6)turn=(turn+1)%N;
+  if(dice!==6)turn=(turn+1)%4;
   busy=false;movable=[];draw();nextTurn();return;
  }
  if(turn!==0){
@@ -593,38 +382,63 @@ function nextTurn(){
  if(turn!==0){
   $('rollBtn').disabled=true;
   $('msg').innerText=ALL[turn].name+' computer turn...';
-  setTimeout(roll,800);
+  setTimeout(roll,800/speed);
  }else{
   $('rollBtn').disabled=false;
   $('msg').innerText='Red turn. Tap Roll Dice.';
  }
 }
+let dragStart=null,dragMoved=0;
+c.addEventListener('pointerdown',e=>{
+ dragStart={x:e.clientX,y:e.clientY};dragMoved=0;
+});
+c.addEventListener('pointermove',e=>{
+ if(!dragStart)return;
+ let dx=e.clientX-dragStart.x,dy=e.clientY-dragStart.y;
+ dragMoved+=Math.abs(dx)+Math.abs(dy);
+ if(dragMoved>14){
+  tiltX=Math.max(-.08,Math.min(.08,tiltX+dx*.00035));
+  tiltY=Math.max(-.06,Math.min(.06,tiltY+dy*.0003));
+  draw();
+ }
+ dragStart={x:e.clientX,y:e.clientY};
+});
 c.addEventListener('pointerup',e=>{
+ dragStart=null;
+ if(dragMoved>14)return;
  if(turn!==0||busy||!movable.length)return;
  let r=c.getBoundingClientRect();
  let px=(e.clientX-r.left)*W/r.width;
  let py=(e.clientY-r.top)*W/r.height;
  let best=-1,bd=9999;
  movable.forEach(i=>{
-  let a=pawnXY(0,i),d=Math.hypot(px-a.x,py-a.y);
+  let a=project(pawnXY(0,i)),d=Math.hypot(px-a.x,py-a.y);
   if(d<bd){bd=d;best=i}
  });
- if(bd<95){
-  busy=true;
-  doMove(0,best);
- }
-});
-document.querySelectorAll('[data-mode]').forEach(b=>{
- b.onclick=()=>{
-  mode=b.dataset.mode;
-  localStorage.shayaLudoMode=mode;
-  setup();
- };
+ if(bd<95){busy=true;doMove(0,best)}
 });
 $('rollBtn').onclick=()=>{if(turn===0)roll()};
+$('speedBtn').onclick=()=>{
+ speed=speed>=3?1:speed+1;
+ localStorage.shayaLudoSpeed=speed;
+ $('speedBtn').innerText='⏩ Speed '+speed+'x';
+ $('msg').innerText='⏩ Speed '+speed+'x';
+};
+$('undoBtn').onclick=()=>{
+ if(busy){$('msg').innerText='Wait for move to finish.';return}
+ if(turn!==0){$('msg').innerText='Wait for your turn.';return}
+ if(!history.length){$('msg').innerText='Nothing to undo.';return}
+ if(coins<20){$('msg').innerText='Undo needs 20 🪙, you have '+coins+' 🪙.';return}
+ coins-=20;
+ let s=JSON.parse(history.pop());
+ pawns=s.pawns;turn=0;dice=s.dice;over=false;movable=[];busy=false;
+ $('rollBtn').disabled=false;
+ $('msg').innerText='↩️ Undo done. -20 🪙 Tap Roll Dice.';
+ draw();
+};
 $('newBtn').onclick=setup;
 $('shareBtn').onclick=async()=>{
- const d={title:'Shaya Ludo',text:'Play Shaya Ludo Easy Medium Hard free',url:location.href};
+ const d={title:'Shaya Ludo',text:'Play Shaya Ludo free',url:location.href};
  if(navigator.share){try{await navigator.share(d)}catch(e){}}
  else{await navigator.clipboard.writeText(location.href);$('msg').innerText='Link copied.'}
 };
