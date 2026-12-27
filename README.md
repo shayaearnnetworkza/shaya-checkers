@@ -1,2 +1,2 @@
-# shaya-ludo
-Shaya Ludo - Free 4 player Ludo board game by Shaya Earn Network. Roll dice, leave home, capture pawns, race to center and win coins.
+# shaya-checkers
+Shaya Checkers - Free checkers draughts board game by Shaya Earn Network. Silver vs Black, jump capture, multi-jump, make Kings and win coins.
