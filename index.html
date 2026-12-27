@@ -1,6 +1,186 @@
 <!DOCTYPE html>
 <html lang="en"><head>
+<meta <!DOCTYPE html>
+<html lang="en">
+<head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Shaya Breaker - By Shaya Earn Network</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a3aa8">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Segoe UI',Arial,sans-serif;background:linear-gradient(180deg,#0a4ac8 0%,#083a9e 30%,#041a4e 100%);color:#fff;min-height:100vh;overflow:hidden}
+.top{padding:10px 14px 6px;display:flex;justify-content:space-between;align-items:center}
+.top b{font-size:19px;letter-spacing:.5px}
+.top b span{color:#FFD700}
+.top small{display:block;font-size:9px;letter-spacing:2.5px;opacity:.85;font-weight:700}
+.coin{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.15);padding:6px 12px;border-radius:20px;font-weight:800;font-size:14px}
+.modes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:8px 12px}
+.mode{background:#0a2a6e;border:2px solid rgba(255,255,255,.08);border-radius:14px;padding:10px 4px;text-align:center;cursor:pointer}
+.mode.active{border-color:#FFD700;box-shadow:0 0 0 1px #FFD700,0 0 18px rgba(255,215,0,.35)}
+.mode .dot{width:28px;height:28px;border-radius:6px;margin:0 auto 4px;box-shadow:inset -4px -6px 8px rgba(0,0,0,.35),0 4px 8px rgba(0,0,0,.3)}
+.mode b{font-size:13px;display:block}
+.mode small{font-size:11px;opacity:.8}
+.hud{display:flex;justify-content:space-between;padding:2px 16px;font-size:13px;font-weight:700}
+.hud span{background:rgba(255,255,255,.12);padding:4px 10px;border-radius:20px}
+.board{margin:8px 12px 0;background:linear-gradient(180deg,#bcd8ff,#7fb0f5);border-radius:18px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 0 0 3px #fff}
+.board-inner{background:#0a0a1a;border-radius:12px;overflow:hidden;position:relative}
+canvas{display:block;width:100%;height:390px;background:radial-gradient(circle at 50% 0%,#1a1a3a,#000)}
+.turn{position:absolute;top:8px;left:8px;background:#1e7bff;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:800}
+.status{text-align:center;font-size:13px;padding:8px 0 0;opacity:.9}
+.controls{padding:10px 12px;display:flex;gap:10px;align-items:center}
+.pbtn{width:58px;height:58px;min-width:58px;border-radius:50%;border:2px solid rgba(255,255,255,.3);font-size:22px;position:relative;cursor:pointer}
+.pbtn.zap{background:#ff2d55;color:#fff}
+.pbtn.ball{background:#1e7bff;color:#fff}
+.pbtn span{position:absolute;bottom:-5px;right:-2px;background:#000;border:1px solid #fff;border-radius:10px;font-size:10px;padding:1px 6px}
+.slider-wrap{flex:1;background:rgba(255,255,255,.12);border-radius:99px;padding:8px 10px}
+input[type=range]{width:100%;-webkit-appearance:none;height:12px;border-radius:20px;background:linear-gradient(90deg,#ff00ff,#fff);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;border-radius:50%;background:#fff;border:4px solid #ff00ff;box-shadow:0 0 14px #ff00ff}
+.actions{display:flex;gap:10px;padding:0 12px}
+.actions button{flex:1;padding:13px;border:none;border-radius:99px;font-weight:800;font-size:14px;cursor:pointer}
+.play{background:#FFD700;color:#000}
+.new{background:#1e4a9e;color:#fff;border:1px solid rgba(255,255,255,.2)}
+.bottom{margin:14px 12px 10px;background:rgba(0,0,0,.25);border-radius:99px;padding:5px;display:grid;grid-template-columns:1fr 1fr}
+.bottom button{padding:11px;border:none;border-radius:99px;font-weight:800}
+.bottom .on{background:#FFD700;color:#000}
+.bottom .off{background:transparent;color:#fff}
+#overlay{position:fixed;inset:0;background:rgba(2,10,40,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;z-index:20}
+#overlay h1{font-size:34px}
+#overlay h1 span{color:#FFD700}
+#overlay p{color:#cfe0ff;font-size:14px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="top">
+<div><b>SHAYA <span>BREAKER</span></b><small>BY SHAYA EARN NETWORK</small></div>
+<div class="coin">🪙 <span id="coins">0</span></div>
+</div>
+
+<div class="modes">
+<div class="mode active" onclick="setMode(1,this)"><div class="dot" style="background:#22c55e"></div><b>Easy</b><small>4 Columns • Square</small></div>
+<div class="mode" onclick="setMode(2,this)"><div class="dot" style="background:#facc15"></div><b>Medium</b><small>5 Columns • Square</small></div>
+<div class="mode" onclick="setMode(3,this)"><div class="dot" style="background:#ef4444"></div><b>Hard</b><small>6 Columns • Square</small></div>
+</div>
+
+<div class="hud"><span>STAGE - <b id="stage">1</b></span><span>Line <b id="line">0</b></span><span>⭐ <b id="stars">0</b>/3</span></div>
+
+<div class="board"><div class="board-inner">
+<div class="turn" id="turn">YOUR TURN</div>
+<canvas id="game"></canvas>
+</div></div>
+
+<div class="status" id="status">Easy - 4 Columns Square Blocks</div>
+
+<div class="controls">
+<button class="pbtn zap" onclick="usePower('zap')">⚡<span id="zapC">x 3</span></button>
+<div class="slider-wrap"><input type="range" id="slider" min="0" max="100" value="50"></div>
+<button class="pbtn ball" onclick="usePower('balls')">🎱<span id="ballC">x 3</span></button>
+</div>
+
+<div class="actions">
+<button class="play" onclick="shoot()">▶️ SHOOT BALLS</button>
+<button class="new" onclick="startGame()">New Game</button>
+</div>
+
+<div class="bottom">
+<button class="on">Breaker</button>
+<button class="off" onclick="location.href='https://shayaearnnetwork.github.io/'">Shaya Earn</button>
+</div>
+
+<div id="overlay">
+<h1>SHAYA <span>BREAKER</span></h1>
+<p>Same vibe as Shaya Ludo.<br>Blue • Glossy • Clean<br><br>All levels = Square Blocks<br>Easy = 4 Columns<br>Medium = 5 Columns<br>Hard = 6 Columns<br><br>Drag slider to move.<br>Tap SHOOT to fire balls.</p>
+<button class="play" style="padding:14px 36px" onclick="startGame()">▶️ PLAY NOW</button>
+</div>
+
+<script>
+const cv=document.getElementById('game'),ctx=cv.getContext('2d');
+let W,H,blocks=[],balls=[],stage=1,line=0,score=0,stars=0,coins=0,ballCount=1,playing=false,paused=false,mode=1,zap=3,multi=3,paddleX=.5,cols=4;
+function resize(){W=cv.width=cv.clientWidth;H=cv.height=cv.clientHeight}
+window.addEventListener('resize',resize);resize();
+document.getElementById('slider').addEventListener('input',e=>paddleX=e.target.value/100);
+cv.addEventListener('click',()=>shoot());
+function setMode(m,el){
+  mode=m;
+  document.querySelectorAll('.mode').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+  cols = mode===1 ? 4 : mode===2 ? 5 : 6;
+  ballCount = mode===1 ? 1 : mode===2 ? 5 : 10;
+  document.getElementById('status').textContent =
+    mode===1 ? 'Easy - 4 Columns Square Blocks' :
+    mode===2 ? 'Medium - 5 Columns Square Blocks' :
+    'Hard - 6 Columns Square Blocks';
+}
+function newRow(){
+  line++; document.getElementById('line').textContent=line;
+  blocks.forEach(b=>b.y+=1);
+  for(let c=0;c<cols;c++){
+    if(Math.random()<.68){
+      let hp=Math.max(1,Math.round(line*1.1+Math.random()*stage*2*mode));
+      blocks.push({x:c,y:0,hp,max:hp,shape:'square',color:hp>20?'#ff00ff':hp>10?'#00e5ff':'#FFD700'});
+    }
+  }
+  if(blocks.some(b=>b.y>=8)){endGame();}
+  if(line%30===0){stage++;line=0;ballCount+=10;coins+=50;updateCoins();}
+  document.getElementById('stage').textContent=stage;
+}
+function updateCoins(){document.getElementById('coins').textContent=coins}
+function shoot(){
+  if(!playing||balls.length>0)return;
+  document.getElementById('turn').textContent='BALLS FLYING...';
+  for(let i=0;i<ballCount;i++){setTimeout(()=>balls.push({x:paddleX*W,y:H-38,vx:(Math.random()-.5)*2,vy:-6,active:true}),i*35)}
+}
+function usePower(t){
+  if(t==='zap'&&zap>0){zap--;blocks.forEach(b=>b.hp-=15);document.getElementById('zapC').textContent='x '+zap;checkBlocks();}
+  if(t==='balls'&&multi>0){multi--;ballCount+=20;document.getElementById('ballC').textContent='x '+multi;}
+}
+function checkBlocks(){
+  blocks=blocks.filter(b=>{if(b.hp<=0){score+=b.max*10;coins+=2;stars=Math.min(3,Math.floor(score/600));document.getElementById('stars').textContent=stars;updateCoins();return false}return true});
+}
+function startGame(){
+  document.getElementById('overlay').style.display='none';
+  playing=true;blocks=[];balls=[];line=0;score=0;stage=1;ballCount=mode===1?1:mode===2?5:10;coins=0;updateCoins();
+  document.getElementById('stars').textContent=0;
+  newRow();requestAnimationFrame(loop);
+}
+function endGame(){
+  playing=false;document.getElementById('overlay').style.display='flex';
+  document.querySelector('#overlay h1').innerHTML='GAME OVER';
+  document.querySelector('#overlay p').innerHTML='Score: '+score+'<br>Coins: '+coins+'<br>Stage: '+stage;
+  document.querySelector('#overlay button').textContent='🔄 PLAY AGAIN';
+}
+function loop(){
+  if(!playing)return;
+  ctx.clearRect(0,0,W,H);
+  let bw=W/cols,bh=H/10;
+  blocks.forEach(b=>{
+    let x=b.x*bw+3,y=b.y*bh+3;
+    ctx.fillStyle=b.color;ctx.globalAlpha=.18;ctx.fillRect(x,y,bw-6,bh-6);ctx.globalAlpha=1;
+    ctx.strokeStyle=b.color;ctx.lineWidth=2.5;ctx.shadowColor=b.color;ctx.shadowBlur=10;ctx.strokeRect(x,y,bw-6,bh-6);ctx.shadowBlur=0;
+    ctx.fillStyle='#fff';ctx.font='bold 17px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(b.hp,x+bw/2,y+bh/2);
+  });
+  let px=paddleX*W;
+  ctx.fillStyle='#fff';ctx.shadowColor='#ff00ff';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(px,H-24,11,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+  ctx.fillStyle='#fff';ctx.font='bold 12px Arial';ctx.fillText('x'+ballCount,px+22,H-21);
+  balls.forEach(ball=>{
+    ball.x+=ball.vx;ball.y+=ball.vy;
+    if(ball.x<8||ball.x>W-8)ball.vx*=-1;
+    if(ball.y<8)ball.vy*=-1;
+    if(ball.y>H-36&&Math.abs(ball.x-px)<32&&ball.vy>0){ball.vy*=-1;ball.y=H-37;}
+    blocks.forEach(b=>{let x=b.x*bw,y=b.y*bh;if(ball.x>x&&ball.x<x+bw&&ball.y>y&&ball.y<y+bh){b.hp--;ball.vy*=-1;checkBlocks();}});
+    if(ball.y>H+10)ball.active=false;
+    ctx.fillStyle='#ff00ff';ctx.beginPath();ctx.arc(ball.x,ball.y,7,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ball.x,ball.y,3,0,Math.PI*2);ctx.fill();
+  });
+  balls=balls.filter(b=>b.active);
+  if(balls.length===0&&playing){document.getElementById('turn').textContent='YOUR TURN';newRow();}
+  requestAnimationFrame(loop);
+}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
+</script>
+</body>
+</html>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Shaya Ludo - Easy Medium Hard</title>
 <meta name="description" content="Free Shaya Ludo by Shaya Earn Network. Play 4 player classic, 6 player hexagon and Royal Circle Ludo. Roll dice, capture pawns, race home.">
