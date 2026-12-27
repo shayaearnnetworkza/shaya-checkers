@@ -3,7 +3,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Shaya Checkers - Silver vs Black Draughts</title>
-<meta name="description" content="Free Shaya Checkers draughts game by Shaya Earn Network. Silver vs Black, jump capture, multi-jump, make Kings and win coins.">
+<meta name="description" content="Free Shaya Checkers draughts game by Shaya Earn Network. 1 player vs computer or player vs player. Silver vs Black, jump capture, multi-jump, make Kings.">
 <meta name="theme-color" content="#14532d">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.png">
@@ -23,6 +23,9 @@ a{color:var(--gold);text-decoration:none}
 .stat{background:rgba(23,61,41,.95);border:1px solid var(--line);border-radius:14px;padding:8px 2px}
 .stat small{color:var(--muted);font-size:9px;letter-spacing:1px}
 .stat b{display:block;font-size:17px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.modes button{padding:13px 6px}
+.modes button.on{background:var(--gold);color:#111}
 canvas{width:100%;max-width:540px;height:auto;display:block;margin:auto;border:3px solid #8a5a1d;border-radius:22px;touch-action:none;box-shadow:0 18px 45px rgba(0,0,0,.55),0 0 32px rgba(34,197,94,.35);background:#14532d}
 .controls{display:flex;gap:8px;justify-content:center;margin:10px 0;flex-wrap:wrap}
 button{background:var(--panel);color:#fff;border:1px solid var(--line);border-radius:99px;padding:11px 15px;font-weight:900;cursor:pointer}
@@ -47,6 +50,11 @@ button{background:var(--panel);color:#fff;border:1px solid var(--line);border-ra
 <div class="stat"><small>TURN</small><b id="turn">Silver</b></div>
 </div>
 
+<div class="modes">
+<button data-mode="pvc">🤖 1P vs Computer</button>
+<button data-mode="pvp">👥 Player vs Player</button>
+</div>
+
 <canvas id="game" width="1080" height="1080"></canvas>
 <p class="mut" id="msg">Silver turn. Tap silver piece, tap green square.</p>
 
@@ -57,7 +65,7 @@ button{background:var(--panel);color:#fff;border:1px solid var(--line);border-ra
 <button id="shareBtn">Share</button>
 </div>
 
-<div class="banner-box"><div data-banner-id="CHANGE_ME"></div></div>
+<div class="banner-box"><div data-banner-id="6157629"></div></div>
 <a class="btn" href="https://shayaearnnetworkza.github.io/shaya-earn-network/">Open Shaya Earn Network</a>
 <p class="mut">© 2026 Shaya Earn Network • Shaya Checkers</p>
 </div>
@@ -74,6 +82,8 @@ const M=70,S=(W-M*2)/8;
 let board,turn,selected,over,busy=false,mustJump=null,hintMove=null;
 let coins=+localStorage.shayaCheckersCoins||0;
 let history=[];
+let mode=localStorage.shayaCheckersMode||'pvc';
+const isHumanTurn=()=>mode==='pvp'||turn===1;
 const inside=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
 const cloneBoard=b=>b.map(row=>row.map(p=>p?{...p}:null));
 function pushHistory(){
@@ -141,7 +151,12 @@ function newGame(){
   if((r+c)%2===1)board[r][c]={color:1,king:false};
  }
  turn=1;selected=null;over=false;busy=false;mustJump=null;hintMove=null;history=[];
- $('msg').innerText='Silver turn. Tap silver piece, tap green square.';
+ $('msg').innerText=mode==='pvp'
+  ?'Player 1 Silver turn. Tap silver piece.'
+  :'Silver turn. Tap silver piece, tap green square.';
+ document.querySelectorAll('[data-mode]').forEach(b=>{
+  b.classList.toggle('on',b.dataset.mode===mode);
+ });
  draw();
 }
 function drawPiece(r,c,piece){
@@ -200,11 +215,9 @@ function draw(){
  x.shadowBlur=0;
  x.strokeStyle='#f5c518';x.lineWidth=5;
  x.beginPath();x.roundRect(48,48,W-96,W-96,26);x.stroke();
-
- let legal=turn===1&&!over?allMoves(board,1):[];
+ let legal=isHumanTurn()&&!over?allMoves(board,turn):[];
  if(mustJump)legal=movesFor(board,mustJump[0],mustJump[1],true);
  let targets=selected?legal.filter(m=>m.from[0]===selected[0]&&m.from[1]===selected[1]):[];
-
  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
   let px=M+c*S,py=M+r*S,dark=(r+c)%2===1;
   let g=x.createLinearGradient(px,py,px+S,py+S);
@@ -237,37 +250,52 @@ function draw(){
  if(over){
   x.fillStyle='rgba(0,0,0,.58)';x.fillRect(0,0,W,W);
   x.fillStyle='#f5c518';x.font='900 82px Arial';x.textAlign='center';
-  x.fillText(turn===1?'YOU WIN!':'BLACK WINS!',W/2,W/2);
+  x.fillText(mode==='pvp'?(turn===1?'SILVER WINS!':'BLACK WINS!'):(turn===1?'YOU WIN!':'BLACK WINS!'),W/2,W/2);
  }
  save();
 }
 function checkEnd(){
  if(count(1)===0||allMoves(board,1).length===0){
-  over=true;turn=2;$('msg').innerText='⚫ Black wins! Tap New Game.';draw();return true;
+  over=true;turn=2;
+  $('msg').innerText=mode==='pvp'?'🏆 Black Player wins!':'⚫ Black wins! Tap New Game.';
+  draw();return true;
  }
  if(count(2)===0||allMoves(board,2).length===0){
-  over=true;turn=1;coins+=100;
-  $('msg').innerText='🏆 You win Checkers! +100 🪙';draw();return true;
+  over=true;turn=1;
+  if(mode==='pvc'){
+   coins+=100;
+   $('msg').innerText='🏆 You win Checkers! +100 🪙';
+  }else{
+   $('msg').innerText='🏆 Silver Player wins!';
+  }
+  draw();return true;
  }
  return false;
 }
 function finishPlayerMove(move,crowned){
  selected=null;hintMove=null;
  if(move.capture){
-  coins+=10;
+  if(mode==='pvc'&&turn===1)coins+=10;
   let more=movesFor(board,move.to[0],move.to[1],true);
   if(more.length&&!crowned){
    mustJump=move.to;selected=move.to;
-   $('msg').innerText='🔥 Multi-jump! Capture again +10 🪙';
+   $('msg').innerText='🔥 Multi-jump! Capture again.';
    draw();return;
   }
  }
  mustJump=null;
  if(checkEnd())return;
- turn=2;
- $('msg').innerText=crowned?'👑 King! Black thinking...':'Black thinking...';
- draw();
- setTimeout(aiTurn,650);
+ turn=turn===1?2:1;
+ if(mode==='pvp'){
+  $('msg').innerText=crowned
+   ?'👑 King! '+(turn===1?'Silver':'Black')+' turn.'
+   :(turn===1?'⚪ Silver turn. Tap silver piece.':'⚫ Black turn. Tap black piece.');
+  draw();
+ }else{
+  $('msg').innerText=crowned?'👑 King! Black thinking...':'Black thinking...';
+  draw();
+  setTimeout(aiTurn,650);
+ }
 }
 function evaluate(b){
  let score=0;
@@ -310,7 +338,7 @@ function aiChoose(){
  return best;
 }
 function aiTurn(){
- if(over)return;
+ if(over||mode!=='pvc')return;
  busy=true;
  let move=aiChoose();
  if(!move){checkEnd();return}
@@ -332,8 +360,8 @@ function aiTurn(){
  draw();
 }
 function tap(r,c){
- if(over||busy||turn!==1)return;
- let legal=mustJump?movesFor(board,mustJump[0],mustJump[1],true):allMoves(board,1);
+ if(over||busy||!isHumanTurn())return;
+ let legal=mustJump?movesFor(board,mustJump[0],mustJump[1],true):allMoves(board,turn);
  if(selected){
   let move=legal.find(m=>
    m.from[0]===selected[0]&&m.from[1]===selected[1]&&
@@ -346,7 +374,7 @@ function tap(r,c){
    return;
   }
  }
- if(board[r][c]&&board[r][c].color===1){
+ if(board[r][c]&&board[r][c].color===turn){
   if(mustJump&&(mustJump[0]!==r||mustJump[1]!==c)){
    $('msg').innerText='🔥 You must continue multi-jump with glowing piece.';
    return;
@@ -367,21 +395,28 @@ c.addEventListener('pointerup',e=>{
  let col=Math.floor((px-M)/S),row=Math.floor((py-M)/S);
  if(inside(row,col))tap(row,col);
 });
+document.querySelectorAll('[data-mode]').forEach(b=>{
+ b.onclick=()=>{
+  mode=b.dataset.mode;
+  localStorage.shayaCheckersMode=mode;
+  newGame();
+ };
+});
 $('newBtn').onclick=newGame;
 $('undoBtn').onclick=()=>{
- if(busy||turn!==1){$('msg').innerText='Wait for your turn.';return}
+ if(busy||!isHumanTurn()){$('msg').innerText='Wait for your turn.';return}
  if(!history.length){$('msg').innerText='Nothing to undo.';return}
  if(coins<20){$('msg').innerText='Undo needs 20 🪙, you have '+coins+' 🪙.';return}
  coins-=20;
  let s=JSON.parse(history.pop());
- board=s.board;turn=1;selected=null;mustJump=null;hintMove=null;over=false;
+ board=s.board;turn=s.turn;selected=null;mustJump=null;hintMove=null;over=false;
  $('msg').innerText='↩️ Undo done. -20 🪙';
  draw();
 };
 $('hintBtn').onclick=()=>{
- if(over||turn!==1)return;
+ if(over||!isHumanTurn())return;
  if(coins<20){$('msg').innerText='Hint needs 20 🪙, you have '+coins+' 🪙.';return}
- let moves=mustJump?movesFor(board,mustJump[0],mustJump[1],true):allMoves(board,1);
+ let moves=mustJump?movesFor(board,mustJump[0],mustJump[1],true):allMoves(board,turn);
  moves.sort((a,b)=>(b.capture?1:0)-(a.capture?1:0));
  coins-=20;
  hintMove=moves[0];
@@ -397,5 +432,6 @@ $('shareBtn').onclick=async()=>{
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 newGame();
 </script>
-<!-- PASTE ONCLICKA SCRIPT HERE -->
+<!-- ONCLICKA SHAYA CHECKERS - AD CODE 477738 - INPAGE 6157628 - BANNER 6157629 -->
+<script async src="https://js.wpadmngr.com/static/adManager.js" data-admpid="477738"></script>
 </body></html>
