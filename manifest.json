@@ -1,7 +1,7 @@
 {
   "name": "Shaya Ludo",
   "short_name": "Ludo",
-  "description": "Free Shaya Ludo by Shaya Earn Network. Easy 4 player classic, Medium 6 player hexagon, Hard Royal Circle.",
+  "description": "Free Shaya Ludo by Shaya Earn Network. Classic 4 player Ludo, roll dice, capture pawns, race home.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
