@@ -1,12 +1,12 @@
 {
-  "name": "Shaya Ludo",
-  "short_name": "Ludo",
-  "description": "Free Shaya Ludo by Shaya Earn Network. Classic 4 player Ludo, roll dice, capture pawns, race home.",
+  "name": "Shaya Checkers",
+  "short_name": "Checkers",
+  "description": "Free Shaya Checkers draughts game by Shaya Earn Network. Silver vs Black, jump capture, multi-jump, make Kings.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0b2452",
-  "theme_color": "#0b2452",
+  "background_color": "#0b2e1a",
+  "theme_color": "#0b2e1a",
   "icons": [{"src":"icon.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]
 }
