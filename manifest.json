@@ -1,0 +1,12 @@
+{
+  "name": "Shaya Magic Swap Puzzle",
+  "short_name": "Magic Swap",
+  "description": "Free Magic Swap Puzzle by Shaya Earn Network. Upload photo, choose Baby Me, Mini Me, Old Me templates, swap tiles and solve.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1d0736",
+  "theme_color": "#1d0736",
+  "icons": [{"src":"icon.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]
+}
