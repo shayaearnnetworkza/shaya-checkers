@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Shaya Magic Swap Puzzle - Baby Me, Mini Me, Old Me</title>
+<meta name="description" content="Free Magic Swap Puzzle by Shaya Earn Network. Upload photo, choose Baby Me, Mini Me, Me, Old Me, 2027, Christmas templates, swap tiles and solve.">
+<meta name="theme-color" content="#2a0a4a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{--bg:#1d0736;--panel:#35105e;--line:#6d28d9;--muted:#ddd6fe;--gold:#f5c518;--pink:#ec4899}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:radial-gradient(700px 460px at 50% 0%,#7c3aed,var(--bg) 68%);color:#fff;font-family:system-ui,Arial,sans-serif;text-align:center;padding-bottom:84px;overflow-x:hidden}
+a{color:var(--gold);text-decoration:none}
+.wrap{max-width:560px;margin:auto;padding:0 12px}
+.top{height:58px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-weight:900;color:#fff;text-align:left}
+.logo span{color:var(--gold)}
+.logo small{display:block;font-size:8px;letter-spacing:2px;color:var(--muted)}
+.pill{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:7px 12px;font-size:12px;font-weight:900}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:6px 0 10px}
+.stat{background:rgba(53,16,94,.94);border:1px solid var(--line);border-radius:14px;padding:8px 2px}
+.stat small{color:var(--muted);font-size:9px;letter-spacing:1px}
+.stat b{display:block;font-size:17px}
+.templates{display:flex;gap:9px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none}
+.templates::-webkit-scrollbar{display:none}
+.template{min-width:92px;background:rgba(53,16,94,.95);border:2px solid var(--line);border-radius:18px;padding:10px 6px;color:#fff;font-weight:900;cursor:pointer}
+.template.on{border-color:var(--gold);box-shadow:0 0 18px rgba(245,197,24,.55)}
+.template span{display:block;font-size:34px;margin-bottom:5px}
+.template small{color:var(--muted)}
+.levels,.controls{display:flex;gap:8px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}
+canvas{width:100%;max-width:540px;height:auto;display:block;margin:auto;border:3px solid #a855f7;border-radius:22px;touch-action:none;box-shadow:0 18px 45px rgba(0,0,0,.55),0 0 35px rgba(168,85,247,.5);background:#35105e}
+button{background:var(--panel);color:#fff;border:1px solid var(--line);border-radius:99px;padding:11px 15px;font-weight:900;cursor:pointer}
+button.on{background:var(--gold);color:#111}
+#startBtn{background:linear-gradient(90deg,var(--pink),#7c3aed);border:0;font-size:17px;padding:14px 24px}
+.btn{display:block;background:var(--gold);color:#111;padding:14px;border-radius:99px;font-weight:900;margin-top:14px}
+.banner-box{min-height:250px;display:flex;align-items:center;justify-content:center;margin-top:14px}
+.bottom-nav{position:fixed;left:12px;right:12px;bottom:12px;background:rgba(53,16,94,.97);border:1px solid var(--line);border-radius:99px;display:grid;grid-template-columns:1fr 1fr;padding:8px;z-index:10}
+.bottom-nav a{color:var(--muted);font-size:12px;font-weight:800;padding:9px;border-radius:99px}
+.bottom-nav a.active{background:var(--gold);color:#111}
+.mut{color:var(--muted);font-size:13px;margin:8px 0}
+input{display:none}
+</style></head>
+<body>
+<div class="wrap">
+<header class="top">
+<a class="logo" href="index.html">SHAYA <span>MAGIC SWAP</span><small>PUZZLE • BY SHAYA EARN NETWORK</small></a>
+<div class="pill">🪙 <span id="coins">0</span></div>
+</header>
+
+<div class="stats">
+<div class="stat"><small>TEMPLATE</small><b id="tplName">Baby Me</b></div>
+<div class="stat"><small>MOVES</small><b id="moves">0</b></div>
+<div class="stat"><small>TIME</small><b id="time">0:00</b></div>
+<div class="stat"><small>LEVEL</small><b id="levelName">Easy</b></div>
+</div>
+
+<div class="templates" id="templates"></div>
+
+<div class="levels">
+<button data-size="3">🟢 Easy</button>
+<button data-size="4">🟡 Medium</button>
+<button data-size="5">🔴 Hard</button>
+</div>
+
+<canvas id="game" width="1080" height="1080"></canvas>
+<p class="mut" id="msg">Upload photo, choose template, tap Start Game.</p>
+
+<div class="controls">
+<label for="photo"><button type="button" onclick="document.getElementById('photo').click()">📸 Upload Photo</button></label>
+<input id="photo" type="file" accept="image/*">
+<button id="startBtn">✨ Start Game</button>
+</div>
+<div class="controls">
+<button id="undoBtn">↩️ Undo 20 🪙</button>
+<button id="hintBtn">💡 Hint 20 🪙</button>
+<button id="downloadBtn">⬇️ Download</button>
+<button id="shareBtn">Share</button>
+</div>
+
+<div class="banner-box"><div data-banner-id="CHANGE_ME"></div></div>
+<a class="btn" href="https://shayaearnnetworkza.github.io/shaya-earn-network/">Open Shaya Earn Network</a>
+<p class="mut">© 2026 Shaya Earn Network • Shaya Magic Swap Puzzle</p>
+</div>
+
+<nav class="bottom-nav">
+<a class="active" href="index.html">Magic Swap</a>
+<a href="https://shayaearnnetworkza.github.io/shaya-earn-network/">Shaya Earn</a>
+</nav>
+
+<script>
+const $=id=>document.getElementById(id);
+const c=$('game'),x=c.getContext('2d'),W=1080;
+const base=document.createElement('canvas');base.width=W;base.height=W;
+const bx=base.getContext('2d');
+const TEMPLATES=[
+{name:'Baby Me',icon:'👶',filter:'brightness(1.18) saturate(1.35) contrast(.92)',c1:'#f9a8d4',c2:'#7c3aed',label:'BABY ME'},
+{name:'Mini Me',icon:'🧒',filter:'brightness(1.1) saturate(1.25)',c1:'#93c5fd',c2:'#ec4899',label:'MINI ME'},
+{name:'Me',icon:'😎',filter:'brightness(1.05) saturate(1.15) contrast(1.05)',c1:'#f5c518',c2:'#7c3aed',label:'ME'},
+{name:'Old Me',icon:'👴',filter:'sepia(.55) contrast(1.08) brightness(.96)',c1:'#d6d3d1',c2:'#57534e',label:'OLD ME'},
+{name:'2027',icon:'🚀',filter:'hue-rotate(18deg) saturate(1.45) contrast(1.12)',c1:'#22d3ee',c2:'#7c3aed',label:'2027'},
+{name:'Christmas',icon:'🎄',filter:'saturate(1.35) contrast(1.05)',c1:'#22c55e',c2:'#dc2626',label:'MERRY CHRISTMAS'},
+{name:'Yacht',icon:'🛥️',filter:'brightness(1.14) saturate(1.3)',c1:'#38bdf8',c2:'#f5c518',label:'YACHT LIFE'},
+{name:'Flower',icon:'🌸',filter:'brightness(1.12) saturate(1.4) hue-rotate(-12deg)',c1:'#f9a8d4',c2:'#a855f7',label:'FLOWER MAGIC'},
+{name:'Prayer',icon:'🙏',filter:'sepia(.28) brightness(1.12)',c1:'#fde68a',c2:'#b45309',label:'BLESSED'},
+{name:'Then Now',icon:'⏳',filter:'contrast(1.1) saturate(1.2)',c1:'#f5c518',c2:'#111827',label:'THEN • NOW • LATER'}
+];
+let img=null,template=TEMPLATES[0],size=3,tiles=[],selected=null;
+let playing=false,moves=0,seconds=0,timer=null,history=[];
+let coins=+localStorage.shayaMagicCoins||0;
+
+function save(){
+ $('coins').innerText=coins;
+ localStorage.shayaMagicCoins=coins;
+ $('tplName').innerText=template.name;
+ $('moves').innerText=moves;
+ $('levelName').innerText=size===3?'Easy':size===4?'Medium':'Hard';
+ $('time').innerText=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+}
+function drawDefault(){
+ let g=bx.createLinearGradient(0,0,W,W);
+ g.addColorStop(0,template.c1);g.addColorStop(1,template.c2);
+ bx.fillStyle=g;bx.fillRect(0,0,W,W);
+ for(let i=0;i<90;i++){
+  bx.fillStyle='rgba(255,255,255,.75)';
+  bx.font=(18+(i%4)*10)+'px Arial';
+  bx.fillText('✦',(i*173)%W,(i*241)%W);
+ }
+ bx.font='360px Arial';bx.textAlign='center';bx.textBaseline='middle';
+ bx.fillText(template.icon,W/2,470);
+ bx.font='900 54px Arial';bx.fillStyle='#fff';
+ bx.fillText('Upload Your Photo',W/2,760);
+}
+function makeBase(){
+ bx.clearRect(0,0,W,W);
+ if(img){
+  let scale=Math.max(W/img.width,W/img.height);
+  let w=img.width*scale,h=img.height*scale;
+  bx.save();
+  bx.filter=template.filter;
+  bx.drawImage(img,(W-w)/2,(W-h)/2,w,h);
+  bx.restore();
+ }else drawDefault();
+
+ let g=bx.createLinearGradient(0,760,0,W);
+ g.addColorStop(0,'rgba(0,0,0,0)');
+ g.addColorStop(1,'rgba(29,7,54,.88)');
+ bx.fillStyle=g;bx.fillRect(0,720,W,360);
+
+ bx.strokeStyle=template.c1;bx.lineWidth=22;
+ bx.strokeRect(18,18,W-36,W-36);
+ bx.strokeStyle='#f5c518';bx.lineWidth=5;
+ bx.strokeRect(44,44,W-88,W-88);
+
+ bx.textAlign='center';
+ bx.font='76px Arial';bx.fillText('✨',120,130);bx.fillText('✨',960,130);
+ bx.shadowColor='rgba(0,0,0,.65)';bx.shadowBlur=16;
+ bx.fillStyle='#fff';bx.font='900 82px Arial';
+ bx.fillText(template.label,W/2,945);
+ bx.fillStyle='#f5c518';bx.font='900 38px Arial';
+ bx.fillText('SHAYA MAGIC SWAP PUZZLE',W/2,1012);
+ bx.shadowBlur=0;
+}
+function draw(){
+ makeBase();
+ x.clearRect(0,0,W,W);
+ if(!playing){
+  x.drawImage(base,0,0);
+ }else{
+  let s=W/size;
+  tiles.forEach((tile,pos)=>{
+   let sx=(tile%size)*s,sy=Math.floor(tile/size)*s;
+   let dx=(pos%size)*s,dy=Math.floor(pos/size)*s;
+   x.drawImage(base,sx,sy,s,s,dx,dy,s,s);
+   x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=5;
+   x.strokeRect(dx+3,dy+3,s-6,s-6);
+   if(selected===pos){
+    x.strokeStyle='#f5c518';x.lineWidth=14;
+    x.shadowColor='#f5c518';x.shadowBlur=24;
+    x.strokeRect(dx+8,dy+8,s-16,s-16);
+    x.shadowBlur=0;
+   }
+  });
+ }
+ save();
+}
+function shuffle(a){
+ for(let i=a.length-1;i>0;i--){
+  let j=Math.floor(Math.random()*(i+1));
+  [a[i],a[j]]=[a[j],a[i]];
+ }
+ if(a.every((v,i)=>v===i))shuffle(a);
+ return a;
+}
+function start(){
+ tiles=shuffle([...Array(size*size).keys()]);
+ selected=null;moves=0;seconds=0;history=[];playing=true;
+ clearInterval(timer);
+ timer=setInterval(()=>{seconds++;save()},1000);
+ $('msg').innerText='Tap 2 tiles to swap. Solve '+template.name+' puzzle!';
+ draw();
+}
+function checkWin(){
+ if(tiles.every((v,i)=>v===i)){
+  playing=false;clearInterval(timer);coins+=100;
+  $('msg').innerText='🏆 Puzzle solved in '+moves+' moves! +100 🪙';
+  draw();
+ }
+}
+function tap(pos){
+ if(!playing)return;
+ if(selected===null){
+  selected=pos;draw();return;
+ }
+ if(selected===pos){selected=null;draw();return}
+ history.push(JSON.stringify({tiles,moves}));
+ [tiles[selected],tiles[pos]]=[tiles[pos],tiles[selected]];
+ selected=null;moves++;
+ $('msg').innerText='Moves: '+moves+'. Keep swapping!';
+ draw();checkWin();
+}
+c.addEventListener('pointerup',e=>{
+ if(!playing)return;
+ let r=c.getBoundingClientRect();
+ let px=(e.clientX-r.left)*W/r.width;
+ let py=(e.clientY-r.top)*W/r.height;
+ let col=Math.floor(px/(W/size)),row=Math.floor(py/(W/size));
+ tap(row*size+col);
+});
+$('templates').innerHTML=TEMPLATES.map((t,i)=>`
+<button class="template ${i===0?'on':''}" data-t="${i}">
+<span>${t.icon}</span>${t.name}<small>Tap to play</small>
+</button>`).join('');
+document.querySelectorAll('[data-t]').forEach(b=>{
+ b.onclick=()=>{
+  template=TEMPLATES[+b.dataset.t];
+  document.querySelectorAll('[data-t]').forEach(v=>v.classList.toggle('on',v===b));
+  playing=false;clearInterval(timer);
+  $('msg').innerText=template.name+' selected. Tap Start Game.';
+  draw();
+ };
+});
+function setLevels(){
+ document.querySelectorAll('[data-size]').forEach(b=>{
+  b.classList.toggle('on',+b.dataset.size===size);
+ });
+}
+document.querySelectorAll('[data-size]').forEach(b=>{
+ b.onclick=()=>{
+  size=+b.dataset.size;setLevels();
+  if(playing)start();else draw();
+ };
+});
+$('photo').onchange=e=>{
+ let file=e.target.files[0];
+ if(!file)return;
+ let reader=new FileReader();
+ reader.onload=()=>{
+  img=new Image();
+  img.onload=()=>{
+   playing=false;
+   $('msg').innerText='Photo loaded ✨ Choose template, tap Start Game.';
+   draw();
+  };
+  img.src=reader.result;
+ };
+ reader.readAsDataURL(file);
+};
+$('startBtn').onclick=start;
+$('undoBtn').onclick=()=>{
+ if(!playing||!history.length){$('msg').innerText='Nothing to undo.';return}
+ if(coins<20){$('msg').innerText='Undo needs 20 🪙, you have '+coins+' 🪙.';return}
+ coins-=20;
+ let s=JSON.parse(history.pop());
+ tiles=s.tiles;moves=s.moves;selected=null;
+ $('msg').innerText='↩️ Undo done. -20 🪙';
+ draw();
+};
+$('hintBtn').onclick=()=>{
+ if(!playing){$('msg').innerText='Start game first.';return}
+ if(coins<20){$('msg').innerText='Hint needs 20 🪙, you have '+coins+' 🪙.';return}
+ let wrong=tiles.findIndex((v,i)=>v!==i);
+ if(wrong<0)return;
+ coins-=20;
+ let correctPos=tiles.indexOf(wrong);
+ history.push(JSON.stringify({tiles,moves}));
+ [tiles[wrong],tiles[correctPos]]=[tiles[correctPos],tiles[wrong]];
+ moves++;selected=null;
+ $('msg').innerText='💡 Hint fixed one tile. -20 🪙';
+ draw();checkWin();
+};
+$('downloadBtn').onclick=()=>{
+ makeBase();
+ let a=document.createElement('a');
+ a.download='shaya-magic-swap-'+template.name.toLowerCase().replaceAll(' ','-')+'.png';
+ a.href=base.toDataURL('image/png');
+ a.click();
+};
+$('shareBtn').onclick=async()=>{
+ const d={title:'Shaya Magic Swap Puzzle',text:'Play Shaya Magic Swap Puzzle: Baby Me, Mini Me, Old Me',url:location.href};
+ if(navigator.share){try{await navigator.share(d)}catch(e){}}
+ else{await navigator.clipboard.writeText(location.href);$('msg').innerText='Link copied.'}
+};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+setLevels();draw();
+</script>
+<!-- PASTE ONCLICKA SCRIPT HERE -->
+</body></html>
